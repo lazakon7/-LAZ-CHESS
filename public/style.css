@@ -493,3 +493,49 @@ footer small{font:9px Arial,sans-serif}
   font-weight: 900;
   opacity: 1;
 }
+
+
+/* REALISTIK SHAXMAT DONALARI */
+#board .piece-image {
+  width: 86%;
+  height: 86%;
+  object-fit: contain;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+  position: relative;
+  z-index: 1;
+}
+#board .piece-w { filter: drop-shadow(1px 2px 1px #0009); }
+#board .piece-b { filter: drop-shadow(1px 2px 2px #000b); }
+
+/* O'YIN YAKUNI */
+.result-panel {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #b38a42;
+  border-radius: 12px;
+  background: linear-gradient(120deg,#302416,#17120c);
+  box-shadow: 0 8px 24px #0007;
+}
+.result-panel[hidden] { display: none; }
+.result-crown {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #c7a45e;
+  border-radius: 50%;
+  color: #f2d28a;
+  font-size: 32px;
+}
+.result-panel small { color: #c7a45e; font-size: 10px; letter-spacing: 1.5px; }
+.result-panel h3 { margin: 5px 0; color: #f5d58d; font-size: 19px; }
+.result-panel p { margin: 0; color: #e7dcc8; font-size: 13px; line-height: 1.5; }
+.result-panel.win { border-color: #c5a052; }
+.result-panel.draw { border-color: #8d9aab; }
+.result-panel.draw h3 { color: #cbd7e5; }

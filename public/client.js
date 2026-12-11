@@ -127,6 +127,7 @@ function update(state) {
   $("black").textContent = state.players.black || "Kutilmoqda";
   $("spectators").textContent = state.spectators;
   $("status").textContent = state.status;
+  updateResult(state);
   $("error").textContent = "";
 
   $("history").textContent = state.history.length
@@ -136,6 +137,40 @@ function update(state) {
     : "Hali yurish yo'q.";
 
   renderBoard();
+}
+
+function updateResult(state) {
+  const panel = $("resultPanel");
+  if (!panel) return;
+
+  if (!state.gameOver) {
+    panel.hidden = true;
+    return;
+  }
+
+  panel.hidden = false;
+  const result = state.result;
+
+  if (result && result.type === "checkmate") {
+    panel.className = "result-panel win";
+
+    if (myRole === result.winner) {
+      $("resultTitle").textContent = "SIZ G'OLIBSIZ!";
+    } else if (myRole === result.loser) {
+      $("resultTitle").textContent = "SIZ YUTQAZDINGIZ";
+    } else {
+      $("resultTitle").textContent = "O'YIN TUGADI";
+    }
+
+    $("resultMessage").textContent =
+      result.winnerName + " g'olib. " +
+      result.loserName + " yutqazdi.";
+  } else {
+    panel.className = "result-panel draw";
+    $("resultTitle").textContent = "DURANG!";
+    $("resultMessage").textContent =
+      "O'yin durang bilan yakunlandi. Hech kim yutqazmadi.";
+  }
 }
 
 function renderBoard() {
@@ -167,11 +202,14 @@ function renderBoard() {
       );
     }
 
-    square.textContent = pieces[piece] || "";
     if (piece !== ".") {
-      square.classList.add(
-        piece === piece.toUpperCase() ? "piece-white" : "piece-black"
-      );
+      const color = piece === piece.toUpperCase() ? "w" : "b";
+      const img = document.createElement("img");
+      img.className = "piece-image piece-" + color;
+      img.src = "/pieces/" + color + piece.toUpperCase() + ".svg";
+      img.alt = (color === "w" ? "Oq " : "Qora ") + piece.toUpperCase();
+      img.draggable = false;
+      square.appendChild(img);
     }
     square.onclick = () => clickSquare(i, piece);
     fragment.appendChild(square);

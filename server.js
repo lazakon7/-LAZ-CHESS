@@ -42,8 +42,23 @@ function snapshot(room) {
     status = "SHAH — " + (game.turn() === "w" ? "OQ" : "QORA") + " YURADI";
   }
 
+  const winner = game.isCheckmate()
+    ? (game.turn() === "w" ? "black" : "white")
+    : null;
+
+  const result = game.isCheckmate()
+    ? {
+        type: "checkmate",
+        winner,
+        loser: winner === "white" ? "black" : "white",
+        winnerName: room.players[winner]?.name || "G'olib",
+        loserName: room.players[winner === "white" ? "black" : "white"]?.name || "Raqib"
+      }
+    : game.isDraw() ? { type: "draw" } : null;
+
   return {
     code: room.code,
+    result,
     roomName: room.name,
     fen: game.fen(),
     turn: game.turn(),
