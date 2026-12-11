@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LAZ CHESS</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>♛ LAZ CHESS</h1>
+  <p>ONLINE CHESS</p>
+</header>
+
+<main>
+  <section id="lobby">
+    <h2>Onlayn shaxmat</h2>
+    <button id="create">Yangi xona yaratish</button>
+    <div class="join">
+      <input id="code" placeholder="Xona kodi">
+      <button id="join">Xonaga ulanish</button>
+    </div>
+    <p id="message">O'yinni boshlash uchun xona yarating.</p>
+  </section>
+
+  <section id="game" hidden>
+    <div class="room">
+      <span>Xona: <b id="roomCode"></b></span>
+      <button id="copy">Havolani nusxalash</button>
+    </div>
+    <div class="players">
+      <span>♔ Oq: <b id="white">Kutilmoqda</b></span>
+      <span>♚ Qora: <b id="black">Kutilmoqda</b></span>
+    </div>
+    <div id="board"></div>
+    <div class="info">
+      <b id="status">Ulanmoqda...</b>
+      <p>Tomoshabinlar: <b id="spectators">0</b></p>
+      <p>Sizning rolingiz: <b id="role"></b></p>
+    </div>
+    <h3>Yurishlar tarixi</h3>
+    <div id="history"></div>
+  </section>
+</main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>

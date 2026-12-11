@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100e0a">
+<title>LAZ CHESS — Online Chess</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-icon">♛</div>
+    <div>
+      <h1>LAZ <span>CHESS</span></h1>
+      <small>THE ROYAL GAME</small>
+    </div>
+  </div>
+  <div class="online-label">
+    <span class="online-dot"></span>
+    ONLINE
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="lobby" class="lobby-panel">
+    <div class="hero-icon">♔</div>
+    <p class="eyebrow">WELCOME TO LAZ CHESS</p>
+    <h2>Shaxmat olamiga xush kelibsiz</h2>
+    <p class="subtitle">O'z xonangizni yarating yoki mavjud o'yinga qo'shiling.</p>
+
+    <div class="form-card">
+      <label for="name">O'YINCHI ISMI</label>
+      <input id="name" maxlength="24" placeholder="Ismingizni kiriting" autocomplete="nickname">
+
+      <button id="create" class="gold-button">
+        <span>♛</span> YANGI XONA YARATISH
+      </button>
+
+      <div class="or-divider"><span>YOKI</span></div>
+
+      <label for="code">XONA KODI</label>
+      <div class="join">
+        <input id="code" placeholder="Masalan: A1B2C3" maxlength="6">
+        <button id="join" class="join-button">KIRISH</button>
+      </div>
+    </div>
+
+    <p id="message" class="message">O'yinni boshlash uchun ismingizni kiriting.</p>
+
+    <div class="lobby-features">
+      <div><span>♟</span> 2 o'yinchi</div>
+      <div><span>◉</span> Jonli tomosha</div>
+      <div><span>♜</span> Klassik shaxmat</div>
+    </div>
+  </section>
+
+  <section id="game" class="game-panel" hidden>
+
+    <div class="game-heading">
+      <div>
+        <p class="eyebrow">LIVE MATCH</p>
+        <h2 id="roomName">SHAXMAT XONASI</h2>
+      </div>
+      <div class="room-code-card">
+        <small>XONA KODI</small>
+        <strong id="roomCode"></strong>
+        <button id="copy">KODNI NUSXALASH</button>
+      </div>
+    </div>
+
+    <div class="players">
+      <div class="player-card white-player">
+        <div class="player-piece">♔</div>
+        <div class="player-details">
+          <small>OQ DONALAR</small>
+          <b id="white">Kutilmoqda</b>
+        </div>
+        <span class="player-status">OQ</span>
+      </div>
+
+      <div class="versus">VS</div>
+
+      <div class="player-card black-player">
+        <div class="player-piece">♚</div>
+        <div class="player-details">
+          <small>QORA DONALAR</small>
+          <b id="black">Kutilmoqda</b>
+        </div>
+        <span class="player-status">QORA</span>
+      </div>
+    </div>
+
+    <div class="board-section">
+      <div class="board-heading">
+        <span>♜ <b>CHESS BOARD</b></span>
+        <span class="classic-label">CLASSIC WOOD</span>
+      </div>
+
+      <div class="board-frame">
+        <div id="board"></div>
+      </div>
+
+      <div class="board-footer">
+        <span>♔ LAZ CHESS</span>
+        <span>64 SQUARES</span>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="status-symbol">♛</div>
+      <div class="status-content">
+        <small>O'YIN HOLATI</small>
+        <b id="status">Ulanmoqda...</b>
+      </div>
+      <div class="spectator-box">
+        <span>◉</span>
+        <div>
+          <b id="spectators">0</b>
+          <small>TOMOSHABIN</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="role-card">
+      <span>SIZNING ROLINGIZ</span>
+      <b id="role"></b>
+    </div>
+
+    <div id="error" class="error-message"></div>
+
+    <div id="promotion" hidden>
+      <p>Piyodangizni qaysi donaga aylantirasiz?</p>
+      <button data-piece="q">♕ Farzin</button>
+      <button data-piece="r">♖ Rux</button>
+      <button data-piece="b">♗ Fil</button>
+      <button data-piece="n">♘ Ot</button>
+    </div>
+
+    <div class="history-panel">
+      <div class="section-heading">
+        <div>
+          <small>GAME RECORD</small>
+          <h3>Yurishlar tarixi</h3>
+        </div>
+        <span class="history-icon">♜</span>
+      </div>
+      <div id="history">Hali yurish yo'q.</div>
+    </div>
+
+    <div class="game-note">
+      <span>♟</span>
+      <p>O'yin davomida barcha yurishlar shaxmat qoidalari asosida tekshiriladi.</p>
+    </div>
+
+  </section>
+
+  <footer>
+    <div class="footer-logo">♛ LAZ CHESS</div>
+    <p>THE ROYAL GAME · ONLINE CHESS PLATFORM</p>
+    <small>© LAZ CHESS</small>
+  </footer>
+
+</main>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="client.js"></script>
+</body>
+</html>
