@@ -472,3 +472,24 @@ footer small{font:9px Arial,sans-serif}
   -webkit-text-fill-color: #17120d;
   -webkit-text-stroke: 1.5px #d4ad63;
 }
+
+/* CRYSTAL CLEAR CHESS PIECES */
+#board .square.piece-white {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  -webkit-text-stroke: 1.2px #555555;
+  text-shadow: 0 1px 1px #222222;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-weight: 900;
+  opacity: 1;
+}
+
+#board .square.piece-black {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  -webkit-text-stroke: 1.2px #000000;
+  text-shadow: 0 1px 1px #ffffff;
+  font-family: "DejaVu Sans", "Segoe UI Symbol", serif;
+  font-weight: 900;
+  opacity: 1;
+}
