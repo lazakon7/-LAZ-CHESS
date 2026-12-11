@@ -143,7 +143,7 @@ function renderBoard() {
 
   const board = parseBoard(currentState.fen);
   const el = $("board");
-  el.innerHTML = "";
+  const fragment = document.createDocumentFragment();
 
   for (let displayIndex = 0; displayIndex < 64; displayIndex++) {
     const i = myRole === "black" ? 63 - displayIndex : displayIndex;
@@ -168,9 +168,15 @@ function renderBoard() {
     }
 
     square.textContent = pieces[piece] || "";
+    if (piece !== ".") {
+      square.classList.add(
+        piece === piece.toUpperCase() ? "piece-white" : "piece-black"
+      );
+    }
     square.onclick = () => clickSquare(i, piece);
-    el.appendChild(square);
+    fragment.appendChild(square);
   }
+  el.replaceChildren(fragment);
 }
 
 function selectPiece(index) {

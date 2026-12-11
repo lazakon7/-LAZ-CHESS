@@ -447,3 +447,16 @@ footer small{font:9px Arial,sans-serif}
   .spectator-box small{font-size:7px}
   .room-code-card{min-width:125px}
 }
+
+/* Chess pieces */
+.square.piece-white {
+  color: #fff8e8;
+  -webkit-text-stroke: 1px #76501f;
+  text-shadow: 0 2px 3px #000, 0 0 4px rgba(255,255,255,.65);
+}
+
+.square.piece-black {
+  color: #17120d;
+  -webkit-text-stroke: 1px #d4ad63;
+  text-shadow: 0 2px 3px rgba(0,0,0,.9);
+}
