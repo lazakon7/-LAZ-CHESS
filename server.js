@@ -271,6 +271,241 @@ app.get("/health", (req, res) => {
   res.json({ status: "ok", app: "LAZ CHESS" });
 });
 
+
+// TIK-TAK ARENA — alohida multiplayer namespace
+const tikTakIo = io.of('/tiktak');
+const tikTakRooms = new Map();
+const TIKTAK_MAX_ROOMS = 100;
+
+function sendTikTakRoomList() {
+  const list = [...tikTakRooms.entries()].map(([name, room]) => ({
+    name: room.displayName,
+    players: room.players.length,
+    size: room.size,
+    status: room.players.length === 1 ? 'waiting' : 'playing'
+  }));
+
+  tikTakIo.emit('room-list', list);
+}
+
+function tikTakNeeded(size) {
+  return size === 3 ? 3 : size === 5 ? 4 : 5;
+}
+
+function checkTikTakResult(room) {
+  const n = room.size;
+  const count = tikTakNeeded(n);
+  const board = room.board;
+
+  for (let r = 0; r < n; r++) {
+    for (let c = 0; c < n; c++) {
+      for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
+        const line = [];
+
+        for (let k = 0; k < count; k++) {
+          const rr = r + dr * k;
+          const cc = c + dc * k;
+          if (rr < 0 || rr >= n || cc < 0 || cc >= n) break;
+          line.push(rr * n + cc);
+        }
+
+        if (line.length === count) {
+          const mark = board[line[0]];
+          if (mark && line.every(i => board[i] === mark)) {
+            return { winner: mark, line };
+          }
+        }
+      }
+    }
+  }
+
+  if (board.every(Boolean)) return { draw: true };
+  return null;
+}
+
+function sendTikTakState(name) {
+  const room = tikTakRooms.get(name);
+  if (!room) return;
+
+  tikTakIo.to(name).emit('game-state', {
+    board: room.board,
+    turn: room.turn,
+    size: room.size,
+    active: room.active,
+    result: room.result,
+    players: room.players.length,
+    scores: room.scores
+  });
+}
+
+tikTakIo.on('connection', socket => {
+  console.log('Ulandi:', socket.id);
+  sendTikTakRoomList();
+
+  socket.on('create-room', data => {
+    if (socket.data.room) {
+      return socket.emit('room-error', 'Avval joriy xonadan chiqing.');
+    }
+
+    if (typeof data === 'string') data = { name: data };
+
+    if (!data || typeof data.name !== 'string') return;
+
+    const name = data.name.trim().toLowerCase();
+    const size = Number(data.size || 3);
+
+    if (!name || name.length > 30) {
+      return socket.emit('room-error', 'Nom 1–30 belgidan iborat bo‘lsin.');
+    }
+
+    if (![3,5,7].includes(size)) {
+      return socket.emit('room-error', 'Maydon hajmi noto‘g‘ri.');
+    }
+
+    if (tikTakRooms.has(name)) {
+      return socket.emit('room-error', 'Bu nom band.');
+    }
+
+    if (tikTakRooms.size >= TIKTAK_MAX_ROOMS) {
+      return socket.emit('room-error', 'Hozircha xonalar limiti to‘lgan.');
+    }
+
+    const room = {
+      displayName: data.name.trim(),
+      owner: socket.id,
+      players: [socket.id],
+      board: Array(size * size).fill(''),
+      size,
+      turn: 'X',
+      active: false,
+      result: null,
+      scores: { X: 0, O: 0, D: 0 }
+    };
+
+    tikTakRooms.set(name, room);
+    sendTikTakRoomList();
+    socket.join(name);
+    socket.data.room = name;
+    socket.data.mark = 'X';
+
+    socket.emit('room-created', { name });
+    socket.emit('waiting-for-player', { name });
+  });
+
+  socket.on('join-room', name => {
+    if (socket.data.room) {
+      return socket.emit('room-error', 'Avval joriy xonadan chiqing.');
+    }
+
+    if (typeof name !== 'string') return;
+
+    name = name.trim().toLowerCase();
+    const room = tikTakRooms.get(name);
+
+    if (!room) return socket.emit('room-error', 'Bunday xona topilmadi.');
+    if (room.players.length >= 2) return socket.emit('room-error', 'Xona to‘la.');
+    if (room.owner === socket.id) return;
+
+    room.players.push(socket.id);
+    sendTikTakRoomList();
+    room.active = true;
+
+    socket.join(name);
+    socket.data.room = name;
+    socket.data.mark = 'O';
+
+    tikTakIo.to(name).emit('game-ready', {
+      message: 'Ikkala o‘yinchi ham ulandi!'
+    });
+
+    sendTikTakState(name);
+  });
+
+  socket.on('make-move', index => {
+    const now = Date.now();
+    if (socket.data.lastMoveAt && now - socket.data.lastMoveAt < 150) return;
+    socket.data.lastMoveAt = now;
+
+    const name = socket.data.room;
+    const room = tikTakRooms.get(name);
+
+    if (!room || !room.active || !Number.isInteger(index)) return;
+    if (index < 0 || index >= room.board.length) return;
+    if (room.players[room.turn === 'X' ? 0 : 1] !== socket.id) return;
+    if (room.board[index] || room.result) return;
+
+    room.board[index] = room.turn;
+
+    const result = checkTikTakResult(room);
+
+    if (result) {
+      room.result = result;
+      room.active = false;
+
+      if (result.draw) room.scores.D++;
+      else room.scores[result.winner]++;
+    } else {
+      room.turn = room.turn === 'X' ? 'O' : 'X';
+    }
+
+    sendTikTakState(name);
+  });
+
+  socket.on('restart-game', () => {
+    const name = socket.data.room;
+    const room = tikTakRooms.get(name);
+
+    if (!room || room.owner !== socket.id || room.players.length !== 2) return;
+
+    room.board = Array(room.size * room.size).fill('');
+    room.turn = 'X';
+    room.active = true;
+    room.result = null;
+
+    sendTikTakState(name);
+  });
+
+  socket.on('change-size', size => {
+    const name = socket.data.room;
+    const room = tikTakRooms.get(name);
+
+    if (!room || room.owner !== socket.id || room.players.length !== 2) return;
+    if (![3,5,7].includes(size)) return;
+
+    room.size = size;
+    room.board = Array(size * size).fill('');
+    room.turn = 'X';
+    room.active = true;
+    room.result = null;
+
+    sendTikTakState(name);
+  });
+
+  socket.on('disconnect', () => {
+    const name = socket.data.room;
+    const room = tikTakRooms.get(name);
+    if (!room) return;
+
+    if (room.owner === socket.id) {
+      tikTakIo.to(name).emit('player-left');
+      tikTakRooms.delete(name);
+      console.log('Xona egasi chiqdi, xona yopildi:', name);
+    } else {
+      room.players = room.players.filter(id => id !== socket.id);
+      room.active = false;
+      room.board = Array(room.size * room.size).fill('');
+      room.turn = 'X';
+      room.result = null;
+
+      tikTakIo.to(name).emit('player-left');
+      console.log('Ikkinchi o‘yinchi chiqdi:', name);
+    }
+
+    sendTikTakRoomList();
+  });
+});
+
+
 const PORT = process.env.PORT || 3000;
 
 server.listen(PORT, "0.0.0.0", () => {
